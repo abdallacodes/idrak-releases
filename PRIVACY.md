@@ -1,17 +1,18 @@
 # Idrak privacy policy
 
-_Last updated: 2 December 2026_
+_Last updated: 2 December 2026 (0.3.1)_
 
 Idrak is a study app that runs on your own devices. It has no servers of its
 own, no ads, no analytics and no tracking.
 
-## What stays on your computer
+## What stays on your devices
 
 Everything you create in Idrak: projects, notes, pictures, cards and your
-review history. It is saved in your Documents folder (`idrak.sqlite`,
-`idrak_images`, and the automatic backup `idrak_backup.json`) and your
-settings in Windows' app data folder. Idrak never uploads any of it. Exports
-go only where you save them.
+review history. On Windows it is saved in `AppData\Local\Idrak`, with an
+automatic safety copy (`idrak_backup.json`) and readable exports in your
+Documents folder; on Android it stays in the app's private storage. Idrak
+never uploads any of it except through sync, if you turn it on. Exports go
+only where you save them.
 
 ## Sync (optional)
 
