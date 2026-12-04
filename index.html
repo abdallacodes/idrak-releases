@@ -191,7 +191,7 @@
 
   function link(id, asset) {
     var a = $(id);
-    if (asset) { a.href = asset.browser_download_url; a.removeAttribute('target'); }
+    if (asset) { a.href = asset.url; }
     else { a.href = RELEASES; }
   }
 
@@ -211,22 +211,32 @@
     paint();
   };
 
-  fetch('https://api.github.com/repos/' + REPO + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (rel) {
-      release = rel;
-      rel.assets.forEach(function (a) {
-        var n = a.name;
-        if (/^Idrak-Setup-.*\.exe$/i.test(n)) assets.win = a;
-        else if (/portable\.zip$/i.test(n)) assets.zip = a;
-        else if (/older-phones\.apk$/i.test(n)) assets.old = a;
-        else if (/\.apk$/i.test(n)) assets.apk = a;
-      });
-      link('win', assets.win); link('zip', assets.zip);
-      link('apk', assets.apk); link('apk-old', assets.old);
-      if (!assets.zip) $('zip').hidden = true;
-      if (!assets.old) $('apk-old').hidden = true;
-      paint();
+  // latest.json sits beside this page and is rewritten by the release build,
+  // so nothing depends on GitHub's API limits. The API is only a backup.
+  function apply(rel) {
+    release = rel;
+    assets = rel.assets;
+    link('win', assets.win); link('zip', assets.zip);
+    link('apk', assets.apk); link('apk-old', assets.old);
+    if (!assets.zip) $('zip').hidden = true;
+    if (!assets.old) $('apk-old').hidden = true;
+    paint();
+  }
+  function fromApi(rel) {
+    var out = { tag_name: rel.tag_name, published_at: rel.published_at, assets: {} };
+    rel.assets.forEach(function (a) {
+      var n = a.name, k = /^Idrak-Setup-.*\.exe$/i.test(n) ? 'win' : /portable\.zip$/i.test(n) ? 'zip'
+        : /older-phones\.apk$/i.test(n) ? 'old' : /\.apk$/i.test(n) ? 'apk' : null;
+      if (k) out.assets[k] = { url: a.browser_download_url, size: a.size };
+    });
+    return out;
+  }
+  function get(url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+
+  get('latest.json')
+    .then(function (j) { apply({ tag_name: j.version, published_at: j.published_at, assets: j.assets }); })
+    .catch(function () {
+      return get('https://api.github.com/repos/' + REPO + '/releases/latest').then(function (r) { apply(fromApi(r)); });
     })
     .catch(function () { /* the buttons keep pointing at the releases page */ });
 })();
