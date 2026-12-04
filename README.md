@@ -6,7 +6,9 @@ repetition. In English and Arabic.
 
 ## Download
 
-Get the latest version from the
+**[Download page](https://abdallacodes.github.io/idrak-releases/)**: one click for Windows or Android.
+
+Or get the latest version from the
 [Releases page](https://github.com/abdallacodes/idrak-releases/releases/latest).
 
 **Windows 10 or 11 (64-bit)**
